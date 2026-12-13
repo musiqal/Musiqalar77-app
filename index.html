@@ -1,1 +1,104 @@
 
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musiqalar 77</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100b1d;color:white;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:25px}
+.logo{font-size:55px;color:#b76aff}
+h1{color:#c18aff;margin:5px}
+p{color:#b9a9ca}
+input{width:100%;padding:15px;border-radius:14px;border:1px solid #7042a1;background:#25183a;color:white;font-size:16px}
+.tabs{display:flex;gap:7px;margin:18px 0;flex-wrap:wrap}
+button{background:#7137a8;color:white;border:0;border-radius:12px;padding:12px}
+.tabs button{flex:1}
+.song{background:#241735;margin:10px 0;padding:15px;border-radius:15px;display:flex;justify-content:space-between;align-items:center}
+.song small{display:block;color:#b9a9ca;margin-top:5px}
+#upload{margin-top:20px;width:100%;padding:15px}
+audio{width:100%;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">♫</div>
+<h1>MUSIQALAR 77</h1>
+<p>Sevimli musiqalaringiz bir joyda</p>
+</header>
+
+<input id="search" placeholder="♫ Musiqa qidirish...">
+
+<div class="tabs">
+<button onclick="show('all')">Barchasi</button>
+<button onclick="show('uz')">O‘zbekcha</button>
+<button onclick="show('ru')">Ruscha</button>
+<button onclick="show('en')">English</button>
+</div>
+
+<div id="list"></div>
+
+<input type="file" id="files" accept="audio/*" multiple hidden>
+<button id="upload" onclick="document.getElementById('files').click()">＋ Telefonimdan musiqa qo‘shish</button>
+<audio id="player" controls></audio>
+
+<script>
+let songs=[];
+let category='all';
+
+function show(c){
+category=c;
+render();
+}
+
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let list=document.getElementById('list');
+list.innerHTML='';
+
+let filtered=songs.filter(s=>
+(category==='all'||s.category===category)&&
+s.name.toLowerCase().includes(q)
+);
+
+if(!filtered.length){
+list.innerHTML='<p style="text-align:center;padding:30px">Hozircha musiqa yo‘q. MP3 qo‘shing.</p>';
+}
+
+filtered.forEach(s=>{
+let div=document.createElement('div');
+div.className='song';
+let name=document.createElement('span');
+name.textContent='♫ '+s.name;
+let btn=document.createElement('button');
+btn.textContent='▶';
+btn.onclick=()=>{
+let p=document.getElementById('player');
+p.src=s.url;
+p.play();
+};
+div.append(name,btn);
+list.append(div);
+});
+}
+
+document.getElementById('search').oninput=render;
+
+document.getElementById('files').onchange=function(){
+[...this.files].forEach(file=>{
+songs.push({
+name:file.name.replace(/\.[^/.]+$/,''),
+url:URL.createObjectURL(file),
+category:'uz'
+});
+});
+render();
+};
+
+render();
+</script>
+</body>
+</html>
+
