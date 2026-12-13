@@ -95,6 +95,10 @@ async function searchYouTube() {
   try {
     const response = await fetch(url);
     const data = await response.json();
+   if (!response.ok) {
+  alert(data.error?.message || "Google API xatosi");
+  return;
+}
     const box = document.getElementById("youtube-player");
 
     if (!data.items || !data.items.length) {
