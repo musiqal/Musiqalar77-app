@@ -13,7 +13,23 @@ input{width:100%;padding:13px;border:0;border-radius:10px;margin:15px 0;box-sizi
 .song button{background:#9b65e8;color:white;border:0;padding:10px;border-radius:8px}
 audio{width:100%;margin-top:10px}
 </style>
-</head>
+</head><button onclick="searchYandex()" style="width:100%;padding:14px;background:#ffcc00;border:0;border-radius:10px;font-size:16px;font-weight:bold;">
+🎵 Yandex Music’dan qidirish
+</button>
+
+<script>
+function searchYandex(){
+ const q=document.getElementById("search").value.trim();
+ if(!q){
+  alert("Qo‘shiq nomini yozing");
+  return;
+ }
+ window.open(
+  "https://music.yandex.ru/search?text="+encodeURIComponent(q),
+  "_blank"
+ );
+}
+</script>
 <body>
 <h1>🎵 MUSIQALAR 77</h1>
 <input id="search" placeholder="Musiqa qidirish...">
