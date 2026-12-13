@@ -33,7 +33,7 @@ async function loadSongs(){
     "Authorization":"Bearer "+SUPABASE_KEY
    }}
   );
-  if(!response.ok) throw new Error("Bazaga ulanishda xato");
+  if(!response.ok) throw new Error(await response.text());
   const songs=await response.json();
   box.innerHTML="";
   songs.forEach(song=>{
