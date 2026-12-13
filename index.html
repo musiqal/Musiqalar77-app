@@ -76,68 +76,6 @@ document.getElementById("search").addEventListener("input",e=>{
 });
 loadSongs();
 </script>
-<div style="margin-top:25px;background:#241c3b;padding:15px;border-radius:12px">
-  <h2>🌍 Bepul musiqalar</h2>
-  <input id="freeSearch" placeholder="Musiqa yoki ijrochi nomi...">
-  <button onclick="searchFreeMusic()" style="width:100%;padding:12px;background:#9b65e8;color:white;border:0;border-radius:9px">
-    🔎 Qidirish
-  </button>
-  <div id="freeResults"></div>
-</div>
-
-<script>
-async function searchFreeMusic(){
- const q=document.getElementById("freeSearch").value.trim();
- const box=document.getElementById("freeResults");
-
- if(!q){box.textContent="Musiqa nomini yozing";return;}
-
- box.textContent="Qidirilmoqda...";
-
- try{
-  const url="https://api.freetouse.com/v3/music/tracks/search?query="+encodeURIComponent(q)+"&limit=15";
-  const res=await fetch(url);
-  if(!res.ok) throw new Error("Qidiruvda xatolik");
-  const result=await res.json();
-
-  box.innerHTML="";
-  const tracks=(result.data||[]).filter(t=>!t.is_premium);
-
-  if(!tracks.length){
-   box.textContent="Bepul musiqa topilmadi";
-   return;
-  }
-
-  tracks.forEach(t=>{
-   const artist=(t.artists||[]).map(a=>a[1]?.name).filter(Boolean).join(", ");
-   const div=document.createElement("div");
-   div.style.cssText="background:#100d20;padding:12px;margin-top:12px;border-radius:10px";
-
-   const title=document.createElement("h3");
-   title.textContent=t.title;
-
-   const name=document.createElement("p");
-   name.textContent=artist||"Noma'lum ijrochi";
-
-   const audio=document.createElement("audio");
-   audio.controls=true;
-   audio.src=t.files?.mp3||"";
-   audio.style.width="100%";
-
-   const credit=document.createElement("a");
-   credit.href="https://freetouse.com";
-   credit.target="_blank";
-   credit.textContent="Musiqa manbasi: Free To Use";
-   credit.style.color="#c9a7ff";
-
-   div.append(title,name,audio,credit);
-   box.appendChild(div);
-  });
- }catch(e){
-  box.textContent="Xatolik: "+e.message;
- }
-}
 </script>
-
 </body>
 </html>
