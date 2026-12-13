@@ -4,101 +4,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Musiqalar 77</title>
+<title>MUSIQALAR 77</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#100b1d;color:white;font-family:Arial,sans-serif;padding:20px}
-header{text-align:center;padding:25px}
-.logo{font-size:55px;color:#b76aff}
-h1{color:#c18aff;margin:5px}
-p{color:#b9a9ca}
-input{width:100%;padding:15px;border-radius:14px;border:1px solid #7042a1;background:#25183a;color:white;font-size:16px}
-.tabs{display:flex;gap:7px;margin:18px 0;flex-wrap:wrap}
-button{background:#7137a8;color:white;border:0;border-radius:12px;padding:12px}
-.tabs button{flex:1}
-.song{background:#241735;margin:10px 0;padding:15px;border-radius:15px;display:flex;justify-content:space-between;align-items:center}
-.song small{display:block;color:#b9a9ca;margin-top:5px}
-#upload{margin-top:20px;width:100%;padding:15px}
-audio{width:100%;margin-top:20px}
+body{margin:0;background:#100d20;color:white;font-family:Arial;padding:20px}
+h1{text-align:center;color:#c9a7ff}
+input{width:100%;padding:13px;border:0;border-radius:10px;margin:15px 0;box-sizing:border-box}
+.song{background:#241c3b;padding:15px;margin:12px 0;border-radius:12px}
+.song button{background:#9b65e8;color:white;border:0;padding:10px;border-radius:8px}
+audio{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">♫</div>
-<h1>MUSIQALAR 77</h1>
-<p>Sevimli musiqalaringiz bir joyda</p>
-</header>
-
-<input id="search" placeholder="♫ Musiqa qidirish...">
-
-<div class="tabs">
-<button onclick="show('all')">Barchasi</button>
-<button onclick="show('uz')">O‘zbekcha</button>
-<button onclick="show('ru')">Ruscha</button>
-<button onclick="show('en')">English</button>
-</div>
-
-<div id="list"></div>
-
-<input type="file" id="files" accept="audio/*" multiple hidden>
-<button id="upload" onclick="document.getElementById('files').click()">＋ Telefonimdan musiqa qo‘shish</button>
-<audio id="player" controls></audio>
+<h1>🎵 MUSIQALAR 77</h1>
+<input id="search" placeholder="Musiqa qidirish...">
+<div id="songs">Musiqalar yuklanmoqda...</div>
 
 <script>
-let songs=[];
-let category='all';
+const SUPABASE_URL = "https://tuwybqewjqzpzlwsjliw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4otgMhm4LU81HtqCYoGLHg_j9KPTHCn";
 
-function show(c){
-category=c;
-render();
+async function loadSongs(){
+ const box=document.getElementById("songs");
+ try{
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/songs?select=*&order=created_at.desc",
+   {headers:{
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+SUPABASE_KEY
+   }}
+  );
+  if(!response.ok) throw new Error("Bazaga ulanishda xato");
+  const songs=await response.json();
+  box.innerHTML="";
+  songs.forEach(song=>{
+   const div=document.createElement("div");
+   div.className="song";
+   const title=document.createElement("h3");
+   title.textContent=song.title;
+   const artist=document.createElement("p");
+   artist.textContent=song.artist||"Noma'lum";
+   const audio=document.createElement("audio");
+   audio.controls=true;
+   audio.src=song.audio_url;
+   div.append(title,artist,audio);
+   box.appendChild(div);
+  });
+  if(!songs.length) box.textContent="Hozircha musiqa yo'q";
+ }catch(e){box.textContent="Xatolik: "+e.message;}
 }
-
-function render(){
-let q=document.getElementById('search').value.toLowerCase();
-let list=document.getElementById('list');
-list.innerHTML='';
-
-let filtered=songs.filter(s=>
-(category==='all'||s.category===category)&&
-s.name.toLowerCase().includes(q)
-);
-
-if(!filtered.length){
-list.innerHTML='<p style="text-align:center;padding:30px">Hozircha musiqa yo‘q. MP3 qo‘shing.</p>';
-}
-
-filtered.forEach(s=>{
-let div=document.createElement('div');
-div.className='song';
-let name=document.createElement('span');
-name.textContent='♫ '+s.name;
-let btn=document.createElement('button');
-btn.textContent='▶';
-btn.onclick=()=>{
-let p=document.getElementById('player');
-p.src=s.url;
-p.play();
-};
-div.append(name,btn);
-list.append(div);
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll(".song").forEach(song=>{
+  song.style.display=song.textContent.toLowerCase().includes(q)?"block":"none";
+ });
 });
-}
-
-document.getElementById('search').oninput=render;
-
-document.getElementById('files').onchange=function(){
-[...this.files].forEach(file=>{
-songs.push({
-name:file.name.replace(/\.[^/.]+$/,''),
-url:URL.createObjectURL(file),
-category:'uz'
-});
-});
-render();
-};
-
-render();
+loadSongs();
 </script>
 </body>
 </html>
-
