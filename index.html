@@ -76,5 +76,45 @@ document.getElementById("search").addEventListener("input",e=>{
 });
 loadSongs();
 </script>
+ <div id="youtube-player"></div>
+<button onclick="searchYouTube()">YouTube’dan qidirish</button>
+
+<script>
+const YOUTUBE_API_KEY = "BU_YERGA_API_KALITINGIZ";
+
+async function searchYouTube() {
+  const q = document.getElementById("search").value.trim();
+  if (!q) {
+    alert("Qo‘shiq nomini yozing");
+    return;
+  }
+
+  const url = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&q=" +
+    encodeURIComponent(q) + "&key=" + YOUTUBE_API_KEY;
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    const box = document.getElementById("youtube-player");
+
+    if (!data.items || !data.items.length) {
+      box.textContent = "Musiqa topilmadi";
+      return;
+    }
+
+    box.innerHTML = data.items.map(item => `
+      <div class="song">
+        <p>${item.snippet.title}</p>
+        <iframe width="100%" height="220"
+          src="https://www.youtube.com/embed/${item.id.videoId}"
+          title="YouTube player"
+          allowfullscreen></iframe>
+      </div>
+    `).join("");
+  } catch (e) {
+    alert("YouTube qidiruvida xatolik");
+  }
+}
+</script>
 </body>
 </html>
